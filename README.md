@@ -1,6 +1,6 @@
 # Thanos Snap Vanish for Meetings
 
-**Snap your fingers in a Google Meet or Microsoft Teams call and turn to dust, like Thanos. Snap again to come back.**
+**Snap your fingers in a Google Meet, Microsoft Teams or Zoom call and turn to dust, like Thanos. Snap again to come back.**
 
 While you're gone, everyone else sees an empty room where you were sitting, and your mic is muted. It's a free Chrome extension, and it all runs on your own computer. Your video is never sent anywhere.
 
@@ -39,7 +39,7 @@ While you're gone, everyone else sees an empty room where you were sitting, and 
 |---|---|
 | ✅ **Google Meet** in Google Chrome (116 or newer) | Supported |
 | ✅ **Microsoft Teams** on the web (`teams.live.com`, `teams.microsoft.com`) in Chrome | Supported |
-| 🚧 Zoom (web version) | Not yet. Coming later |
+| ✅ **Zoom** on the web (`app.zoom.us`, `zoom.us/wc`) in Chrome | Supported. In Zoom, click **Join from your browser** instead of opening the Zoom app |
 | ❌ Meet, Teams or Zoom desktop apps | Can't work. Extensions only run in the browser |
 | 🤷 Edge, Brave, Arc | Should work, but not tested |
 | ❌ Safari, Firefox | Not supported |
@@ -68,13 +68,13 @@ It takes about a minute, and you don't need to know how to code.
 
 ### 1. Join your call
 
-Open Google Meet or Teams on the web. If the meeting tab was already open before you installed the extension, **refresh it** first.
+Open Google Meet, Teams or Zoom on the web. If the meeting tab was already open before you installed the extension, **refresh it** first.
 
 ### 2. Capture your empty room (do this once)
 
 This is what people will see when you vanish, so it's worth doing.
 
-1. On the **"Ready to join?"** screen (Meet) or the pre-join screen (Teams), click the Snap Vanish icon.
+1. On the **"Ready to join?"** screen (Meet) or the pre-join screen (Teams or Zoom), click the Snap Vanish icon.
 2. Click **Capture empty room** at the top.
 3. **Step out of the camera's view** until the 5 second countdown ends. You'll see the countdown on your video.
 4. A preview of your room appears in the popup. Done!
@@ -135,7 +135,7 @@ Snap the same way again. The dust flies back and you reappear, and your mic turn
 |---|---|
 | ✋ **Hand seen**, never **Ready to snap** | Raise your hand higher or closer. Press your thumb and middle finger firmly together before snapping. |
 | 🔊 **Snap heard** never lights up | Snap louder or closer to your laptop, or raise the sensitivity. |
-| 🎤 **Mic not available** | Allow microphone access for Meet or Teams in Chrome. |
+| 🎤 **Mic not available** | Allow microphone access for your meeting site in Chrome. |
 | Both light up, nothing happens | Make sure the popup has finished loading and you're in the meeting tab. |
 
 You can always use **Snap now** or **Alt+Shift+S** instead.
@@ -148,7 +148,7 @@ You can always use **Snap now** or **Alt+Shift+S** instead.
 
 **It goes off by accident.** Lower the sensitivity, and keep **Confirm with snap sound** on.
 
-**Meet or Teams still shows my mic as on while I'm gone.** That's normal. Your sound is cut off before it reaches the meeting, so nobody can hear you. The meeting's own mic icon just doesn't change.
+**The meeting still shows my mic as on while I'm gone.** That's normal. Your sound is cut off before it reaches the meeting, so nobody can hear you. The meeting's own mic icon just doesn't change.
 
 **Teams background effects act up.** Turn off Teams background blur or effects while using Snap Vanish. They don't mix with the edited camera.
 
@@ -161,14 +161,14 @@ You can always use **Snap now** or **Alt+Shift+S** instead.
 ## How it works
 
 **It sits between your camera and the meeting.**
-Normally Meet or Teams reads your webcam directly. This extension takes your camera feed first, edits each frame, and hands the edited video to the meeting. The meeting just sends what it's given, so everyone sees the edited version.
+Normally Meet, Teams or Zoom reads your webcam directly. This extension takes your camera feed first, edits each frame, and hands the edited video to the meeting. The meeting just sends what it's given, so everyone sees the edited version.
 
 **It catches your snap with the camera and the mic.**
 A hand tracking model from Google finds the points on your fingers about 30 times a second. It notices when your hand is up with your thumb and middle finger together. At the same moment, the mic listens for the snap's sound: a short, sharp, high-pitched click. If it hears that click while your hand is in position, that's a snap.
 
 Why both? A snap is faster than one webcam frame, so the camera alone often misses it. The sound catches the exact moment, and the hand check stops random noises like a clap or a cough from triggering it.
 
-Meet and Teams normally filter clicks out of your mic to cut background noise, so the extension listens on its own copy of the mic with that filter off. It only listens for clicks. Nothing is recorded or sent anywhere.
+Meeting apps normally filter clicks out of your mic to cut background noise, so the extension listens on its own copy of the mic with that filter off. It only listens for clicks. Nothing is recorded or sent anywhere.
 
 **It knows which part of the picture is you.**
 A second model works out which pixels are you and which are the room, like an automatic cut-out tool.
@@ -233,21 +233,20 @@ npm run package    # makes snap-vanish-meetings.zip
 - 🔒 Your video, audio and images **never leave your computer**.
 - 🚫 No accounts, no analytics, no tracking. The extension makes no network requests.
 - 💾 It only saves your settings and your room photo, both in Chrome on your computer. You can remove the photo any time from the popup.
-- 🌐 It only runs on meeting sites (`meet.google.com`, Teams on the web, plus the Zoom web address for future support). It can't see any other site.
+- 🌐 It only runs on meeting sites (`meet.google.com`, Teams on the web and Zoom on the web). It can't see any other site.
 
 ---
 
 ## Known limitations
 
-- Only Google Meet and Teams on the web for now (no Zoom yet).
+- Only works in the browser versions of Google Meet, Teams and Zoom, not their desktop apps.
 - Teams background effects should be off while you use it.
 - The meeting's mic icon doesn't show as muted while you're gone, even though your sound is off.
-- If Meet or Teams was open before you installed the extension, you need to refresh it.
+- If your meeting tab was open before you installed the extension, you need to refresh it.
 - On slower computers, the video can get a bit choppy during the dust effect.
 
 ## Coming later
 
-- Zoom on the web
 - The meeting's mute icon showing as muted while you're gone
 - More effects
 - Chrome Web Store release
