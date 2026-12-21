@@ -34,7 +34,17 @@
     return accepted;
   }
 
-  function mirrorTrack(fake, real, canvas) {
+  // Fake camera tracks we handed out, and mic tracks the extension knows about.
+  // Teams (and others) clone tracks, so clones have to be followed too.
+  const fakeFamily = new WeakMap(); // fake track -> { real, canvas, live:Set }
+  const knownMics = new WeakSet();
+  const nativeClone = MediaStreamTrack.prototype.clone;
+
+  // Make a canvas track look like the real camera it stands in for. The real
+  // camera only stops once every fake (the original and all clones) is stopped,
+  // the same way clones of a real camera track behave.
+  function mirrorTrack(fake, family) {
+    const { real, canvas } = family;
     const own = (name, fn) =>
       Object.defineProperty(fake, name, { value: fn, configurable: true, writable: true });
 
@@ -48,15 +58,36 @@
     own('getConstraints', () => real.getConstraints());
     own('applyConstraints', (c) => real.applyConstraints(c));
 
+    family.live.add(fake);
+    fakeFamily.set(fake, family);
     const stopFake = fake.stop.bind(fake);
     own('stop', () => {
       stopFake();
-      real.stop();
+      family.live.delete(fake);
+      if (!family.live.size) real.stop();
     });
     real.addEventListener('ended', () => {
+      if (fake.readyState === 'ended') return;
       stopFake();
       fake.dispatchEvent(new Event('ended'));
     });
+  }
+
+  function cloneWithSnap() {
+    const copy = nativeClone.call(this);
+    try {
+      const family = fakeFamily.get(this);
+      if (family) mirrorTrack(copy, family);
+      else if (knownMics.has(this)) offerMics(new MediaStream([copy]));
+    } catch (err) {
+      console.warn('[Snap Vanish] clone passthrough after error:', err);
+    }
+    return copy;
+  }
+
+  function offerMics(stream) {
+    for (const t of stream.getAudioTracks()) knownMics.add(t);
+    offerToExtension('mic', stream, null);
   }
 
   function swapCamera(stream) {
@@ -68,10 +99,11 @@
     canvas.width = s.width || 1280;
     canvas.height = s.height || 720;
 
+    for (const t of stream.getAudioTracks()) knownMics.add(t);
     if (!offerToExtension('camera', stream, canvas)) return stream; // extension off
 
     const fake = canvas.captureStream(Math.round(s.frameRate || 30)).getVideoTracks()[0];
-    mirrorTrack(fake, real, canvas);
+    mirrorTrack(fake, { real, canvas, live: new Set() });
     return new MediaStream([fake, ...stream.getAudioTracks()]);
   }
 
@@ -81,12 +113,18 @@
       if (constraints && constraints.video && stream.getVideoTracks().length) {
         return swapCamera(stream);
       }
-      if (stream.getAudioTracks().length) offerToExtension('mic', stream, null);
+      if (stream.getAudioTracks().length) offerMics(stream);
     } catch (err) {
       console.warn('[Snap Vanish] passthrough after error:', err);
     }
     return stream;
   }
+
+  Object.defineProperty(MediaStreamTrack.prototype, 'clone', {
+    value: cloneWithSnap,
+    configurable: true,
+    writable: true,
+  });
 
   Object.defineProperty(proto, 'getUserMedia', {
     value: getUserMediaWithSnap,
